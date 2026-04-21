@@ -1,0 +1,38 @@
+import requests
+
+# Configuración
+baseurl = "http://localhost/"   # Hay que cambiar esto por la URL del servidor
+archivo_diccionario = "diccionario.txt"
+
+# Headers opcionales (para evitar bloqueos básicos)
+headers = {
+    "User-Agent": "Mozilla/5.0 (compatible; Scrapper/1.0)"
+}
+
+def verificar_url(url: str) -> int | None:
+    try:
+        r = requests.get(url, headers=headers, timeout=5)
+        return r.status_code
+    except requests.RequestException:
+        return None
+
+def main() -> None:
+    try:
+        with open(archivo_diccionario, "r", encoding="utf-8") as f:
+            recursos = [line.strip() for line in f if line.strip()]
+    except FileNotFoundError:
+        print(f"No se encontró el archivo {archivo_diccionario}")
+        return
+
+    for recurso in recursos:
+        url = baseurl + recurso
+        status = verificar_url(url)
+        if status == 200:
+            print(f"[+] Existe: {url}")
+        elif status is None:
+            print(f"[!] Error al conectar: {url}")
+        else:
+            print(f"[-] No encontrado ({status}): {url}")
+
+if __name__ == "__main__":
+    main()
